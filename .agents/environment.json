@@ -1,0 +1,3 @@
+{
+  "install": "sed -i '/case \\$- in/,/esac/d' ~/.bashrc 2>/dev/null || true; command -v firebase >/dev/null 2>&1 || npm install -g --no-audit --no-fund firebase-tools; compgen -G \"$HOME/.cache/firebase/emulators/cloud-firestore-emulator-*.jar\" >/dev/null || firebase setup:emulators:firestore; compgen -G \"$HOME/.cache/firebase/emulators/ui-*.zip\" >/dev/null || firebase setup:emulators:ui; if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; elif [ -f package.json ]; then npm install --no-audit --no-fund; fi"
+}
