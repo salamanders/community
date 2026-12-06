@@ -73,7 +73,7 @@ export function PostComposerModal({
       }
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not save post.')
+      setError(err instanceof Error ? err.message : 'Could not save.')
     } finally {
       setSaving(false)
     }

@@ -29,7 +29,7 @@ export const TOPIC_TAGS: readonly TopicTag[] = [
     id: 'power-tools',
     groupId: 'tools-yard',
     label: 'Power tools',
-    keywords: ['drill', 'saw', 'sander', 'router', 'impact', 'cordless', 'jigsaw', 'pressure washer', 'power tool', 'bit', 'bits'],
+    keywords: ['drill', 'saw', 'sander', 'wood router', 'impact', 'cordless', 'jigsaw', 'pressure washer', 'power tool', 'drill bit', 'drill bits'],
   },
   {
     id: 'hand-tools',
@@ -142,14 +142,18 @@ export const TOPIC_TAGS: readonly TopicTag[] = [
   {
     id: 'malware-removal',
     groupId: 'computers-tech',
-    label: 'Virus & malware removal',
-    keywords: ['malware', 'virus', 'antivirus', 'spyware', 'adware', 'popup', 'popups', 'pop-up', 'hacked', 'infected', 'slow computer', 'laptop'],
+    label: 'Computer help & safety',
+    keywords: [
+      'computer', 'computers', 'laptop', 'laptops', 'desktop', 'pc', 'mac', 'macbook', 'chromebook', 'windows',
+      'wipe', 'erase', 'factory reset', 'reinstall', 'hard drive', 'ssd', 'tech help',
+      'malware', 'virus', 'antivirus', 'spyware', 'adware', 'popup', 'popups', 'pop-up', 'hacked', 'infected',
+    ],
   },
   {
     id: 'wifi-internet',
     groupId: 'computers-tech',
     label: 'Wi-Fi & internet',
-    keywords: ['wifi', 'wi-fi', 'router', 'modem', 'internet', 'network', 'ethernet', 'connection'],
+    keywords: ['wifi', 'wi-fi', 'router', 'modem', 'internet', 'network', 'ethernet', 'connection', 'bluetooth'],
   },
   {
     id: 'printer-scanner',
@@ -161,19 +165,19 @@ export const TOPIC_TAGS: readonly TopicTag[] = [
     id: 'phone-tablet',
     groupId: 'computers-tech',
     label: 'Phone & tablet basics',
-    keywords: ['iphone', 'android', 'ipad', 'tablet', 'smartphone', 'phone', 'zoom', 'facetime', 'photos', 'backup'],
+    keywords: ['iphone', 'android', 'ipad', 'tablet', 'smartphone', 'phone', 'cellphone', 'zoom', 'facetime', 'photos', 'backup'],
   },
   {
     id: 'email-scams',
     groupId: 'computers-tech',
     label: 'Email & scam checks',
-    keywords: ['email', 'gmail', 'scam', 'phishing', 'spam', 'suspicious text', 'password', 'account'],
+    keywords: ['email', 'gmail', 'scam', 'phishing', 'spam', 'suspicious text', 'password', 'two-factor', 'privacy'],
   },
   {
     id: 'tv-smart-home',
     groupId: 'computers-tech',
     label: 'TV & smart home',
-    keywords: ['tv', 'television', 'remote', 'roku', 'cable', 'streaming', 'thermostat', 'doorbell', 'speaker'],
+    keywords: ['tv', 'television', 'remote', 'roku', 'cable', 'streaming', 'thermostat', 'doorbell', 'speaker', 'hdmi', 'chromecast'],
   },
 
   // 5. Home & Moving (6)
@@ -231,7 +235,7 @@ export const TOPIC_TAGS: readonly TopicTag[] = [
     id: 'pet-care',
     groupId: 'daily-help',
     label: 'Pet sitting & dog walking',
-    keywords: ['dog', 'cat', 'pet', 'pets', 'walk', 'walking', 'pet sitting', 'cat sitting', 'leash', 'crate'],
+    keywords: ['dog', 'cat', 'pet', 'pets', 'dog walk', 'dog walking', 'pet sitting', 'cat sitting', 'leash', 'crate'],
   },
   {
     id: 'plant-mail-check',
@@ -358,7 +362,7 @@ function escapeRegExp(str: string): string {
 export function inferTopicTags(
   title: string,
   description: string,
-  type?: PostType,
+  _type?: PostType,
 ): string[] {
   const titleLower = title.toLowerCase()
   const bodyLower = description.toLowerCase()
@@ -378,10 +382,6 @@ export function inferTopicTags(
     if (score > 0) {
       scores.push({ id: tag.id, score })
     }
-  }
-
-  if (type === 'offer' && scores.length === 0 && /\b(help|show|guide)\b/i.test(`${titleLower} ${bodyLower}`)) {
-    scores.push({ id: 'tutorials-classes', score: 1 })
   }
 
   scores.sort((a, b) => b.score - a.score)

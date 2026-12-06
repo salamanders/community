@@ -51,6 +51,32 @@ describe('autoTags 8-group / 48-tag hierarchy', () => {
     ).toEqual(['power-tools'])
   })
 
+  it('auto-tags computer wipe and tech help under Computers & Tech', () => {
+    const wipeTags = inferTopicTags(
+      'Computer Wipe before donation',
+      'Happy to help erase old personal data before you donate a computer.',
+      'offer',
+    )
+    expect(wipeTags).toEqual(['malware-removal'])
+    expect(getTagGroupId(wipeTags[0])).toBe('computers-tech')
+
+    const routerTags = inferTopicTags(
+      'Wi-Fi router setup help',
+      'Need a bit of help getting my home router working.',
+      'ask',
+    )
+    expect(routerTags).toEqual(['wifi-internet'])
+  })
+
+  it('does not force unmatched offers into Books, Music & Learning', () => {
+    const tags = inferTopicTags(
+      'Happy to help out on Saturday',
+      'Let me know if you need an extra hand.',
+      'offer',
+    )
+    expect(tags).toEqual([])
+  })
+
   it('caps auto-tags at 2 and returns plain labels', () => {
     const tags = inferTopicTags(
       'Garden drill crochet malware sourdough tutorial',
@@ -58,6 +84,6 @@ describe('autoTags 8-group / 48-tag hierarchy', () => {
     )
     expect(tags.length).toBeLessThanOrEqual(2)
     expect(tags.every(isValidTagId)).toBe(true)
-    expect(getTagLabel('malware-removal')).toBe('Virus & malware removal')
+    expect(getTagLabel('malware-removal')).toBe('Computer help & safety')
   })
 })
