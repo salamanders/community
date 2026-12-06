@@ -61,6 +61,12 @@
   box-shadow: 0 2px 4px rgba(38, 33, 28, 0.05), 0 12px 24px -12px rgba(38, 33, 28, 0.13);
 }
 
+.craft-card-spot {
+  background-color: var(--color-linen);
+  border-style: dashed;
+  border-color: #D4C8B6;
+}
+
 /* Leaflet map refinements to harmonize with warm linen theme */
 .leaflet-container {
   font-family: var(--font-sans);

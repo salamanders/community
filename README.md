@@ -59,3 +59,18 @@ Live site: `https://good-together-local.web.app`
    ```
 
 To rename the app later, edit `APP_CONFIG.name` in `src/config.ts`.
+
+## Update Nearby Book Box Cells (OpenStreetMap)
+
+Good Together keeps a static list of 8-character Plus Code cells that contain a public bookcase in `src/data/bookBoxCells.json`. When a neighbor's 9 walking-distance cells match that list, the board shows a card linking to `https://littlefreelibrary.org/map/`.
+
+Refresh the file from OpenStreetMap (defaults to California):
+
+```bash
+npm run update:book-boxes
+```
+
+Optional flags:
+
+- `--bbox=south,west,north,east` — custom map bounds (or set `BOOK_BOX_BBOX`)
+- `--input=overpass.json` — convert a local Overpass JSON export offline

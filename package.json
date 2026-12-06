@@ -11,7 +11,8 @@
     "test": "vitest run src",
     "test:rules": "firebase --project demo-good-together-rules-test emulators:exec --only firestore 'node tests/firestore.rules.test.mjs'",
     "emulators": "firebase --project demo-good-together emulators:start --only auth,firestore",
-    "seed": "node scripts/seed-emulator.mjs"
+    "seed": "node scripts/seed-emulator.mjs",
+    "update:book-boxes": "node scripts/fetch-book-boxes.mjs"
   },
   "dependencies": {
     "firebase": "^12.19.0",

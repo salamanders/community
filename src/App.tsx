@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { AuthGate } from './components/AuthGate'
+import { BookBoxCard } from './components/BookBoxCard'
 import { ContactModal } from './components/ContactModal'
 import { InviteModal } from './components/InviteModal'
 import { OnboardingModal } from './components/OnboardingModal'
@@ -209,7 +210,7 @@ export default function App() {
               />
             ))}
           </div>
-        ) : feed.posts.length === 0 ? (
+        ) : feed.posts.length === 0 && !feed.showBookBoxCard ? (
           <div className="craft-card rounded-3xl p-8 text-center space-y-4">
             <p className="text-base font-medium text-walnut">
               {groupFilter || tagFilter
@@ -248,6 +249,37 @@ export default function App() {
               )}
             </div>
           </div>
+        ) : feed.posts.length === 0 && !groupFilter && !tagFilter ? (
+          <div className="space-y-4">
+            <div className="craft-card rounded-3xl p-8 text-center space-y-4">
+              <p className="text-base font-medium text-walnut">
+                Nothing listed nearby yet.
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingPost(null)
+                    setShowComposer(true)
+                  }}
+                  className="rounded-xl bg-sage hover:bg-sage-dark text-paper font-medium px-4 py-2 text-sm cursor-pointer"
+                >
+                  Ask / Offer
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowInvite(true)}
+                  className="rounded-xl border border-border-warm bg-linen hover:bg-linen-deep text-walnut font-medium px-4 py-2 text-sm cursor-pointer"
+                >
+                  Invite a neighbor
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <BookBoxCard onSelectTag={handleSelectTag} />
+            </div>
+          </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {feed.posts.map((post) => (
@@ -266,6 +298,9 @@ export default function App() {
                 onToggleLoan={handleToggleLoan}
               />
             ))}
+            {feed.showBookBoxCard && (
+              <BookBoxCard onSelectTag={handleSelectTag} />
+            )}
           </div>
         )}
       </main>

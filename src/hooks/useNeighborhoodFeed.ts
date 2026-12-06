@@ -14,6 +14,12 @@ import {
   isValidTagId,
   TAG_GROUPS,
 } from '../lib/autoTags'
+import {
+  BOOK_BOX_GROUP_ID,
+  BOOK_BOX_TAG_ID,
+  hasNearbyBookBox,
+  shouldShowBookBoxCard,
+} from '../lib/bookBoxes'
 import { db } from '../lib/firebase'
 import {
   getNeighborGrid,
@@ -32,6 +38,7 @@ export interface NeighborhoodFeedResult {
   posts: FeedPostWithDistance[]
   availableGroups: string[]
   availableTagsInGroup: string[]
+  showBookBoxCard: boolean
   loading: boolean
   error: string | null
 }
@@ -119,6 +126,7 @@ export function useNeighborhoodFeed(
         posts: [],
         availableGroups: [],
         availableTagsInGroup: [],
+        showBookBoxCard: false,
         loading: false,
         error: null,
       }
@@ -144,6 +152,7 @@ export function useNeighborhoodFeed(
     )
 
     const inArea = visibleBase.filter((p) => isWithinReachBand(p.reachBand, autoBand))
+    const hasBookBoxNearby = !loading && hasNearbyBookBox(userCell8)
 
     const presentGroups = new Set<string>()
     for (const p of inArea) {
@@ -151,6 +160,9 @@ export function useNeighborhoodFeed(
         const gid = getTagGroupId(tagId)
         if (gid) presentGroups.add(gid)
       }
+    }
+    if (hasBookBoxNearby) {
+      presentGroups.add(BOOK_BOX_GROUP_ID)
     }
     const availableGroups = TAG_GROUPS.map((g) => g.id).filter((id) =>
       presentGroups.has(id),
@@ -167,6 +179,9 @@ export function useNeighborhoodFeed(
           if (getTagGroupId(t) === groupFilter) tagsInGroupSet.add(t)
         }
       }
+      if (hasBookBoxNearby && groupFilter === BOOK_BOX_GROUP_ID) {
+        tagsInGroupSet.add(BOOK_BOX_TAG_ID)
+      }
     }
     const availableTagsInGroup = Array.from(tagsInGroupSet)
 
@@ -174,6 +189,19 @@ export function useNeighborhoodFeed(
       ? byGroup.filter((p) => p.tags.includes(tagFilter))
       : byGroup
 
-    return { posts, availableGroups, availableTagsInGroup, loading, error }
+    const showBookBoxCard = shouldShowBookBoxCard(
+      hasBookBoxNearby,
+      groupFilter,
+      tagFilter,
+    )
+
+    return {
+      posts,
+      availableGroups,
+      availableTagsInGroup,
+      showBookBoxCard,
+      loading,
+      error,
+    }
   }, [userCell8, regionKey, snapshotState, blockedUids, groupFilter, tagFilter])
 }
