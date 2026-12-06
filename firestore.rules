@@ -1,0 +1,111 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidCell8(c) {
+      return c is string && c.size() == 8 && c.matches('^[23456789CFGHJMPQRVWX]{8}$');
+    }
+
+    function isValidCell6(c) {
+      return c is string && c.size() == 6 && c.matches('^[23456789CFGHJMPQRVWX]{6}$');
+    }
+
+    function isValidPostType(t) {
+      return t in ['give', 'lend', 'offer', 'ask'];
+    }
+
+    function isValidPostStatus(s) {
+      return s in ['open', 'on_loan'];
+    }
+
+    function isValidContactMethod(m) {
+      return m in ['email', 'sms', 'google_chat', 'messenger'];
+    }
+
+    function isValidPhoto(p) {
+      return p == null || (p is string && p.size() <= 250000);
+    }
+
+    function isValidTags(data) {
+      return !('tags' in data) || (data.tags is list && data.tags.size() <= 2);
+    }
+
+    match /users/{uid} {
+      allow read: if isSignedIn();
+      allow create, update: if isOwner(uid)
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 1
+        && request.resource.data.displayName.size() <= 40
+        && request.resource.data.avatarSeed is string
+        && request.resource.data.avatarSeed.size() >= 1
+        && request.resource.data.avatarSeed.size() <= 64
+        && isValidContactMethod(request.resource.data.contactMethod)
+        && request.resource.data.contactValue is string
+        && request.resource.data.contactValue.size() >= 2
+        && request.resource.data.contactValue.size() <= 120
+        && isValidCell8(request.resource.data.cell8)
+        && isValidCell6(request.resource.data.cell6)
+        && request.resource.data.cell6 == request.resource.data.cell8[0:6];
+      allow delete: if isOwner(uid);
+
+      match /private/{docId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    match /posts/{postId} {
+      allow read: if isSignedIn();
+
+      allow create: if isSignedIn()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.authorName is string
+        && request.resource.data.authorName.size() >= 1
+        && request.resource.data.authorName.size() <= 40
+        && isValidContactMethod(request.resource.data.authorContactMethod)
+        && request.resource.data.authorContactValue is string
+        && request.resource.data.authorContactValue.size() >= 2
+        && request.resource.data.authorContactValue.size() <= 120
+        && isValidPostType(request.resource.data.type)
+        && request.resource.data.status == 'open'
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 2
+        && request.resource.data.title.size() <= 100
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 1200
+        && isValidCell8(request.resource.data.cell8)
+        && isValidCell6(request.resource.data.cell6)
+        && request.resource.data.cell6 == request.resource.data.cell8[0:6]
+        && isValidPhoto(request.resource.data.photoDataUrl)
+        && isValidTags(request.resource.data);
+
+      allow update: if isOwner(resource.data.authorId)
+        && request.resource.data.authorId == resource.data.authorId
+        && isValidContactMethod(request.resource.data.authorContactMethod)
+        && request.resource.data.authorContactValue is string
+        && request.resource.data.authorContactValue.size() >= 2
+        && request.resource.data.authorContactValue.size() <= 120
+        && isValidPostType(request.resource.data.type)
+        && isValidPostStatus(request.resource.data.status)
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 2
+        && request.resource.data.title.size() <= 100
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 1200
+        && isValidCell8(request.resource.data.cell8)
+        && isValidCell6(request.resource.data.cell6)
+        && request.resource.data.cell6 == request.resource.data.cell8[0:6]
+        && isValidPhoto(request.resource.data.photoDataUrl)
+        && isValidTags(request.resource.data);
+
+      allow delete: if isOwner(resource.data.authorId);
+    }
+  }
+}

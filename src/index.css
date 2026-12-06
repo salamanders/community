@@ -1,0 +1,85 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-display: "Fraunces", Georgia, Cambria, serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --color-linen: #FAF6F0;
+  --color-linen-deep: #F2ECE1;
+  --color-paper: #FFFDF9;
+  --color-walnut: #26211C;
+  --color-walnut-muted: #5F564D;
+  --color-sage: #3D5A45;
+  --color-sage-dark: #2D4534;
+  --color-sage-soft: #E6EFE7;
+  --color-terracotta: #C2674A;
+  --color-terracotta-dark: #A55136;
+  --color-terracotta-soft: #F7E6DC;
+  --color-ochre: #B57F26;
+  --color-ochre-soft: #F5ECD4;
+  --color-slate-teal: #3B6770;
+  --color-slate-teal-soft: #E3ECEE;
+  --color-border-warm: #E5DDD0;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-linen);
+    color: var(--color-walnut);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--color-linen);
+    background-image:
+      radial-gradient(at 15% 5%, rgba(230, 239, 231, 0.55) 0px, transparent 48%),
+      radial-gradient(at 88% 12%, rgba(247, 230, 220, 0.45) 0px, transparent 44%);
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Tactile warm paper cards */
+.craft-card {
+  background-color: var(--color-paper);
+  border: 1px solid var(--color-border-warm);
+  box-shadow: 0 1px 2px rgba(38, 33, 28, 0.04), 0 6px 18px -10px rgba(38, 33, 28, 0.08);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.craft-card-interactive:hover {
+  border-color: #D4C8B6;
+  box-shadow: 0 2px 4px rgba(38, 33, 28, 0.05), 0 12px 24px -12px rgba(38, 33, 28, 0.13);
+}
+
+/* Leaflet map refinements to harmonize with warm linen theme */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background-color: #EDE7DC;
+  z-index: 1;
+}
+
+/* Print stylesheet for the Invite-a-Neighbor printable QR slips */
+@media print {
+  body {
+    background: #FFFFFF !important;
+    background-image: none !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-flyer {
+    display: grid !important;
+  }
+}
