@@ -73,3 +73,15 @@
   background-color: #EDE7DC;
   z-index: 1;
 }
+
+/* Native modal dialog backdrop and scroll containment */
+dialog.craft-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.craft-dialog::backdrop {
+  background-color: rgb(38 33 28 / 0.45);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}

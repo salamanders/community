@@ -27,6 +27,9 @@ export function PostComposerModal({
   const [error, setError] = useState<string | null>(null)
 
   const meta = POST_TYPE_META[type]
+  const lockTypeToAsk = Boolean(
+    editingPost && editingPost.type === 'ask' && editingPost.totalJoinerCount > 0,
+  )
 
   async function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -96,25 +99,40 @@ export function PostComposerModal({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-4 gap-2">
-            {POST_TYPES.map((t) => {
-              const item = POST_TYPE_META[t]
-              const active = type === t
-              return (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => setType(t)}
-                  className={`rounded-xl py-2 px-2 text-sm font-semibold border transition-colors cursor-pointer ${
-                    active
-                      ? `${item.badgeBg} ${item.badgeText} border-current/30`
-                      : 'bg-linen/70 text-walnut-muted border-border-warm hover:bg-linen-deep'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              )
-            })}
+          <div className="space-y-1.5">
+            <div className="grid grid-cols-4 gap-2">
+              {POST_TYPES.map((t) => {
+                const item = POST_TYPE_META[t]
+                const active = type === t
+                const lockedOut = lockTypeToAsk && t !== 'ask'
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    disabled={lockedOut}
+                    onClick={() => {
+                      if (!lockedOut) setType(t)
+                    }}
+                    className={`rounded-xl py-2 px-2 text-sm font-semibold border transition-colors ${
+                      active
+                        ? `${item.badgeBg} ${item.badgeText} border-current/30`
+                        : 'bg-linen/70 text-walnut-muted border-border-warm hover:bg-linen-deep'
+                    } ${
+                      lockedOut
+                        ? 'opacity-45 cursor-not-allowed hover:bg-linen/70'
+                        : 'cursor-pointer'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                )
+              })}
+            </div>
+            {lockTypeToAsk && (
+              <p className="text-xs text-walnut-muted">
+                Other neighbors joined this Ask, so the type stays Ask.
+              </p>
+            )}
           </div>
 
           <div className="space-y-1">

@@ -21,13 +21,8 @@ import {
   shouldShowBookBoxCard,
 } from '../lib/bookBoxes'
 import { db } from '../lib/firebase'
-import {
-  getNeighborGrid,
-  getParentCell6,
-  getReachBand,
-  isWithinReachBand,
-  selectAutoReachBand,
-} from '../lib/plusCodes'
+import { getParentCell6, getNeighborGrid, getReachBand, isWithinReachBand, selectAutoReachBand } from '../lib/plusCodes'
+import { parseJoiners } from '../lib/joiners'
 import type { ContactMethod, NeighborPost, PostType, ReachBand } from '../types'
 
 export interface FeedPostWithDistance extends NeighborPost {
@@ -93,6 +88,7 @@ export function useNeighborhoodFeed(
           const type: PostType = data.type ?? 'give'
           const title = String(data.title ?? '')
           const description = String(data.description ?? '')
+          const joiners = parseJoiners(data.joiners)
           return {
             id: d.id,
             authorId: String(data.authorId ?? ''),
@@ -108,6 +104,8 @@ export function useNeighborhoodFeed(
             photoDataUrl: data.photoDataUrl ?? null,
             cell8: String(data.cell8 ?? ''),
             cell6: String(data.cell6 ?? ''),
+            joiners,
+            totalJoinerCount: joiners.length,
             createdAt: data.createdAt ?? null,
             updatedAt: data.updatedAt ?? null,
           }
@@ -141,6 +139,7 @@ export function useNeighborhoodFeed(
       .filter((p) => !blocked.has(p.authorId))
       .map((p) => ({
         ...p,
+        joiners: p.joiners.filter((j) => !blocked.has(j.uid)),
         reachBand: getReachBand(userCell8, p.cell8),
       }))
 

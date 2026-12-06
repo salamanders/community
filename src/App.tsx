@@ -11,9 +11,15 @@ import { useAuthAndProfile } from './hooks/useAuthAndProfile'
 import { useNeighborhoodFeed } from './hooks/useNeighborhoodFeed'
 import { getGroupLabel, getTagGroupId, getTagLabel } from './lib/autoTags'
 import { signOutUser } from './lib/firebase'
-import { deletePost, editPost, updateBlockedUids } from './lib/firestoreApi'
+import {
+  deletePost,
+  editPost,
+  joinAskPost,
+  removeAskJoiner,
+  updateBlockedUids,
+} from './lib/firestoreApi'
 import { normalizeToCell8 } from './lib/plusCodes'
-import type { NeighborPost } from './types'
+import type { NeighborPost, PostJoiner } from './types'
 
 export default function App() {
   const { authUser, authReady, profile, profileReady, blockedUids } =
@@ -29,7 +35,7 @@ export default function App() {
 
   const [showComposer, setShowComposer] = useState(false)
   const [editingPost, setEditingPost] = useState<NeighborPost | null>(null)
-  const [contactPost, setContactPost] = useState<NeighborPost | null>(null)
+  const [contactPostId, setContactPostId] = useState<string | null>(null)
   const [showSettings, setShowSettings] = useState(false)
   const [showInvite, setShowInvite] = useState(false)
 
@@ -38,6 +44,14 @@ export default function App() {
     blockedUids,
     groupFilter,
     tagFilter,
+  )
+
+  const contactPost = useMemo(
+    () =>
+      contactPostId
+        ? feed.posts.find((p) => p.id === contactPostId) ?? null
+        : null,
+    [contactPostId, feed.posts],
   )
 
   if (!authReady || (authUser && !profileReady)) {
@@ -75,10 +89,29 @@ export default function App() {
     })
   }
 
-  async function handleBlockUser(targetUid: string, targetName: string) {
-    if (!authUser) return
-    if (!window.confirm(`Stop seeing anything from ${targetName}?`)) return
+  async function handleJoinAsk(post: NeighborPost) {
+    if (!profile) return
+    await joinAskPost(post.id, profile)
+  }
+
+  async function handleLeaveAsk(post: NeighborPost) {
+    if (!profile) return
+    await removeAskJoiner(post.id, profile.uid)
+  }
+
+  async function handleRemoveJoiner(post: NeighborPost, joiner: PostJoiner) {
+    if (!window.confirm(`Take ${joiner.name} off "${post.title}"?`)) return
+    await removeAskJoiner(post.id, joiner.uid)
+  }
+
+  async function handleBlockUser(
+    targetUid: string,
+    targetName: string,
+  ): Promise<boolean> {
+    if (!authUser) return false
+    if (!window.confirm(`Stop seeing anything from ${targetName}?`)) return false
     await updateBlockedUids(authUser.uid, [...blockedUids, targetUid])
+    return true
   }
 
   async function handleResetHidden() {
@@ -288,7 +321,7 @@ export default function App() {
                 post={post}
                 reachBand={post.reachBand}
                 currentUid={profile.uid}
-                onContact={(p) => setContactPost(p)}
+                onContact={(p) => setContactPostId(p.id)}
                 onSelectTag={handleSelectTag}
                 onEdit={(p) => {
                   setEditingPost(p)
@@ -296,6 +329,8 @@ export default function App() {
                 }}
                 onDelete={handleDeletePost}
                 onToggleLoan={handleToggleLoan}
+                onJoinAsk={handleJoinAsk}
+                onLeaveAsk={handleLeaveAsk}
               />
             ))}
             {feed.showBookBoxCard && (
@@ -352,11 +387,17 @@ export default function App() {
       {contactPost && (
         <ContactModal
           post={contactPost}
-          onClose={() => setContactPost(null)}
-          onBlockAuthor={(uid, name) => {
-            setContactPost(null)
-            handleBlockUser(uid, name)
+          currentUid={profile.uid}
+          onClose={() => setContactPostId(null)}
+          onBlockUser={(uid, name) => {
+            const targetAuthorId = contactPost.authorId
+            void handleBlockUser(uid, name).then((blocked) => {
+              if (blocked && uid === targetAuthorId) {
+                setContactPostId(null)
+              }
+            })
           }}
+          onRemoveJoiner={handleRemoveJoiner}
         />
       )}
 

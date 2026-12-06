@@ -2,7 +2,9 @@ import {
   addDoc,
   collection,
   deleteDoc,
+  deleteField,
   doc,
+  FieldPath,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -104,4 +106,28 @@ export async function editPost(
 
 export async function deletePost(postId: string): Promise<void> {
   await deleteDoc(doc(db, 'posts', postId))
+}
+
+export async function joinAskPost(
+  postId: string,
+  profile: UserProfile,
+): Promise<void> {
+  await updateDoc(doc(db, 'posts', postId), new FieldPath('joiners', profile.uid), {
+    name: profile.displayName,
+    avatarSeed: profile.avatarSeed,
+    contactMethod: profile.contactMethod,
+    contactValue: profile.contactValue,
+    joinedAt: serverTimestamp(),
+  })
+}
+
+export async function removeAskJoiner(
+  postId: string,
+  targetUid: string,
+): Promise<void> {
+  await updateDoc(
+    doc(db, 'posts', postId),
+    new FieldPath('joiners', targetUid),
+    deleteField(),
+  )
 }

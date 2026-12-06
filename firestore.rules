@@ -1,7 +1,62 @@
 rules_version = '2';
 
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users
+// Document ID: {uid} (matches Firebase Auth UID)
+// Fields:
+//   - displayName: string (required, 1..40 chars)
+//   - avatarSeed: string (required, 1..64 chars)
+//   - contactMethod: string (required, 'email' | 'sms' | 'google_chat' | 'messenger')
+//   - contactValue: string (required, 2..120 chars)
+//   - cell8: string (required, 8-char Open Location Code)
+//   - cell6: string (required, 6-char prefix of cell8)
+//   - createdAt: timestamp (optional)
+//   - updatedAt: timestamp (optional)
+//
+// Collection: users/{uid}/private
+// Document ID: {docId} (e.g. 'settings')
+// Fields:
+//   - blockedUids: list<string> (owner-only private blocklist)
+//   - updatedAt: timestamp (optional)
+//
+// Collection: posts
+// Document ID: {postId}
+// Fields:
+//   - authorId: string (required, immutable, matches creator Auth UID)
+//   - authorName: string (required, 1..40 chars)
+//   - authorAvatarSeed: string (optional, <= 64 chars)
+//   - authorContactMethod: string (required, 'email' | 'sms' | 'google_chat' | 'messenger')
+//   - authorContactValue: string (required, 2..120 chars)
+//   - type: string (required, 'give' | 'lend' | 'offer' | 'ask'; locked to 'ask' while joiners non-empty)
+//   - status: string (required, 'open' on create; 'open' | 'on_loan' on update)
+//   - title: string (required, 2..100 chars)
+//   - description: string (required, <= 1200 chars)
+//   - cell8: string (required, 8-char Open Location Code)
+//   - cell6: string (required, 6-char prefix of cell8)
+//   - photoDataUrl: string | null (required, null or <= 250000 chars)
+//   - tags: list<string> (optional, <= 2 items, each <= 40 chars)
+//   - joiners: map<uid, JoinerEntry> (optional/empty on create; max 20 entries on join)
+//     JoinerEntry exact keys:
+//       - name: string (required, 1..40 chars)
+//       - avatarSeed: string (required, 1..64 chars)
+//       - contactMethod: string (required, 'email' | 'sms' | 'google_chat' | 'messenger')
+//       - contactValue: string (required, 2..120 chars)
+//       - joinedAt: timestamp (required, == request.time)
+//   - createdAt: timestamp (optional)
+//   - updatedAt: timestamp (optional)
+//
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Default deny any path not explicitly matched below.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
     function isSignedIn() {
       return request.auth != null;
     }
@@ -35,7 +90,123 @@ service cloud.firestore {
     }
 
     function isValidTags(data) {
-      return !('tags' in data) || (data.tags is list && data.tags.size() <= 2);
+      return !('tags' in data)
+        || (data.tags is list
+          && data.tags.size() <= 2
+          && (data.tags.size() == 0 || (data.tags[0] is string && data.tags[0].size() <= 40))
+          && (data.tags.size() < 2 || (data.tags[1] is string && data.tags[1].size() <= 40)));
+    }
+
+    function isValidJoinerEntry(entry) {
+      return entry is map
+        && entry.keys().hasAll(['name', 'avatarSeed', 'contactMethod', 'contactValue', 'joinedAt'])
+        && entry.keys().hasOnly(['name', 'avatarSeed', 'contactMethod', 'contactValue', 'joinedAt'])
+        && entry.name is string
+        && entry.name.size() >= 1
+        && entry.name.size() <= 40
+        && entry.avatarSeed is string
+        && entry.avatarSeed.size() >= 1
+        && entry.avatarSeed.size() <= 64
+        && isValidContactMethod(entry.contactMethod)
+        && entry.contactValue is string
+        && entry.contactValue.size() >= 2
+        && entry.contactValue.size() <= 120
+        && entry.joinedAt == request.time;
+    }
+
+    function isValidPostFields(data) {
+      return data.keys().hasAll([
+          'authorId',
+          'authorName',
+          'authorContactMethod',
+          'authorContactValue',
+          'type',
+          'status',
+          'title',
+          'description',
+          'cell8',
+          'cell6',
+          'photoDataUrl'
+        ])
+        && data.authorId is string
+        && data.authorName is string
+        && data.authorName.size() >= 1
+        && data.authorName.size() <= 40
+        && (!('authorAvatarSeed' in data)
+            || (data.authorAvatarSeed is string && data.authorAvatarSeed.size() <= 64))
+        && isValidContactMethod(data.authorContactMethod)
+        && data.authorContactValue is string
+        && data.authorContactValue.size() >= 2
+        && data.authorContactValue.size() <= 120
+        && isValidPostType(data.type)
+        && isValidPostStatus(data.status)
+        && data.title is string
+        && data.title.size() >= 2
+        && data.title.size() <= 100
+        && data.description is string
+        && data.description.size() <= 1200
+        && isValidCell8(data.cell8)
+        && isValidCell6(data.cell6)
+        && data.cell6 == data.cell8[0:6]
+        && isValidPhoto(data.photoDataUrl)
+        && isValidTags(data);
+    }
+
+    // Path 1: Author editing post fields while leaving joiners unchanged.
+    function isAuthorPostEdit() {
+      return 'authorId' in resource.data
+        && isOwner(resource.data.authorId)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['joiners'])
+        && request.resource.data.get('joiners', {}) == resource.data.get('joiners', {})
+        && isValidPostFields(request.resource.data)
+        && request.resource.data.authorId == resource.data.authorId
+        && (!(resource.data.get('joiners', {}) is map)
+            || resource.data.get('joiners', {}).size() == 0
+            || request.resource.data.type == 'ask');
+    }
+
+    // Path 2: Author removing exactly one joiner without editing any other fields.
+    function isAuthorJoinerRemoval() {
+      return 'authorId' in resource.data
+        && isOwner(resource.data.authorId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['joiners'])
+        && 'joiners' in resource.data
+        && resource.data.joiners is map
+        && 'joiners' in request.resource.data
+        && request.resource.data.joiners is map
+        && request.resource.data.joiners.diff(resource.data.joiners).addedKeys().size() == 0
+        && request.resource.data.joiners.diff(resource.data.joiners).changedKeys().size() == 0
+        && request.resource.data.joiners.diff(resource.data.joiners).removedKeys().size() == 1;
+    }
+
+    function isValidJoinerSelfMutation(before, after) {
+      return before is map
+        && after is map
+        && after.diff(before).affectedKeys().hasOnly([request.auth.uid])
+        && (
+          (!(request.auth.uid in before)
+            && (request.auth.uid in after)
+            && after.size() <= 20
+            && isValidJoinerEntry(after[request.auth.uid]))
+          || ((request.auth.uid in before)
+            && !(request.auth.uid in after))
+        );
+    }
+
+    // Path 3: Signed-in non-author neighbor joining or leaving an 'ask' post.
+    function isNeighborJoinOrLeave() {
+      return isSignedIn()
+        && 'authorId' in resource.data
+        && request.auth.uid != resource.data.authorId
+        && 'type' in resource.data
+        && resource.data.type == 'ask'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['joiners'])
+        && 'joiners' in request.resource.data
+        && request.resource.data.joiners is map
+        && isValidJoinerSelfMutation(
+          resource.data.get('joiners', {}),
+          request.resource.data.joiners
+        );
     }
 
     match /users/{uid} {
@@ -65,47 +236,18 @@ service cloud.firestore {
       allow read: if isSignedIn();
 
       allow create: if isSignedIn()
+        && isValidPostFields(request.resource.data)
         && request.resource.data.authorId == request.auth.uid
-        && request.resource.data.authorName is string
-        && request.resource.data.authorName.size() >= 1
-        && request.resource.data.authorName.size() <= 40
-        && isValidContactMethod(request.resource.data.authorContactMethod)
-        && request.resource.data.authorContactValue is string
-        && request.resource.data.authorContactValue.size() >= 2
-        && request.resource.data.authorContactValue.size() <= 120
-        && isValidPostType(request.resource.data.type)
         && request.resource.data.status == 'open'
-        && request.resource.data.title is string
-        && request.resource.data.title.size() >= 2
-        && request.resource.data.title.size() <= 100
-        && request.resource.data.description is string
-        && request.resource.data.description.size() <= 1200
-        && isValidCell8(request.resource.data.cell8)
-        && isValidCell6(request.resource.data.cell6)
-        && request.resource.data.cell6 == request.resource.data.cell8[0:6]
-        && isValidPhoto(request.resource.data.photoDataUrl)
-        && isValidTags(request.resource.data);
+        && (!('joiners' in request.resource.data)
+            || (request.resource.data.joiners is map && request.resource.data.joiners.size() == 0));
 
-      allow update: if isOwner(resource.data.authorId)
-        && request.resource.data.authorId == resource.data.authorId
-        && isValidContactMethod(request.resource.data.authorContactMethod)
-        && request.resource.data.authorContactValue is string
-        && request.resource.data.authorContactValue.size() >= 2
-        && request.resource.data.authorContactValue.size() <= 120
-        && isValidPostType(request.resource.data.type)
-        && isValidPostStatus(request.resource.data.status)
-        && request.resource.data.title is string
-        && request.resource.data.title.size() >= 2
-        && request.resource.data.title.size() <= 100
-        && request.resource.data.description is string
-        && request.resource.data.description.size() <= 1200
-        && isValidCell8(request.resource.data.cell8)
-        && isValidCell6(request.resource.data.cell6)
-        && request.resource.data.cell6 == request.resource.data.cell8[0:6]
-        && isValidPhoto(request.resource.data.photoDataUrl)
-        && isValidTags(request.resource.data);
+      allow update: if isAuthorPostEdit()
+        || isAuthorJoinerRemoval()
+        || isNeighborJoinOrLeave();
 
       allow delete: if isOwner(resource.data.authorId);
     }
   }
 }
+
