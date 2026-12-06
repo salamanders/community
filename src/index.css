@@ -73,19 +73,3 @@
   background-color: #EDE7DC;
   z-index: 1;
 }
-
-/* Print stylesheet for the Invite-a-Neighbor printable QR slips */
-@media print {
-  body {
-    background: #FFFFFF !important;
-    background-image: none !important;
-  }
-
-  .no-print {
-    display: none !important;
-  }
-
-  .print-only-flyer {
-    display: grid !important;
-  }
-}

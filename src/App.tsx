@@ -114,7 +114,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="no-print sticky top-0 z-30 bg-linen/95 backdrop-blur-md border-b border-border-warm">
+      <header className="sticky top-0 z-30 bg-linen/95 backdrop-blur-md border-b border-border-warm">
         <div className="max-w-5xl mx-auto px-4 sm:px-5 h-15 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <img src="/app-icon.svg" alt="" className="w-7 h-7 rounded-lg" />
@@ -137,7 +137,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="no-print flex-1 w-full max-w-5xl mx-auto px-4 sm:px-5 py-6 space-y-5">
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-5 py-6 space-y-5">
         {feed.availableGroups.length > 0 && (
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -305,7 +305,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="no-print w-full max-w-5xl mx-auto px-4 sm:px-5 py-6 mt-4 border-t border-border-warm/80 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-walnut-muted">
+      <footer className="w-full max-w-5xl mx-auto px-4 sm:px-5 py-6 mt-4 border-t border-border-warm/80 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-walnut-muted">
         <button
           type="button"
           onClick={() => setShowSettings(true)}

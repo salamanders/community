@@ -12,7 +12,7 @@ Live site: `https://good-together-local.web.app`
 - **Direct contact handoff**: Each neighbor chooses how to be reached (`Email`, `Text message`, `Google Chat`, or `Facebook Messenger`). No separate in-app inbox to check.
 - **Lend toggle**: Mark your own `Lend` items `Borrowed` or `Returned` directly on the card.
 - **Passwordless auth**: Google Sign-In and Email Link. No passwords stored.
-- **Paper invites**: Copyable web address and 4-up printable invite page.
+- **Neighbor invites**: Scannable code and copyable web address.
 - **Spark plan compatible**: 1 client-compressed photo per listing stored in Firestore. No billing account required.
 
 ## Run Locally with Firebase Emulators

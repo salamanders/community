@@ -9,7 +9,7 @@ Read this file before changing code or proposing features.
   - Cut extra adjectives and filler words. English may not be every user's first language.
 - **No internet jargon in the UI**:
   - Do not use words like `post`, `publish`, `account`, `profile`, `feed`, `thread`, `claim`, `QR slip`, or `wider area`.
-  - Use everyday words that state **why** a user would click a button: `Ask / Offer`, `Share with neighbors`, `Ask for this`, `Borrow this`, `Ask about this`, `I can help`, `Change`, `Remove`, `Print 4 paper invites (1 page)`.
+  - Use everyday words that state **why** a user would click a button: `Ask / Offer`, `Share with neighbors`, `Ask for this`, `Borrow this`, `Ask about this`, `I can help`, `Change`, `Remove`.
 - **No icon-only buttons or cryptic codes**:
   - Design for an 85-year-old who dislikes modern tech.
   - Every button must have plain text labels (never a lone paper airplane, trash can, crossed circle, or gear icon).
@@ -60,7 +60,7 @@ Read this file before changing code or proposing features.
   - Clicking an action button opens `ContactModal.tsx` with direct handoff (`mailto:`, `sms:`, Google Chat, `m.me/<username>`) plus a `Copy` button.
 - **Lend status**: Owner toggles `Borrowed` / `Returned` directly on their own `Lend` card.
 - **Moderation (ultra-light V1)**: Owners can change or remove their own listings. Users can stop seeing a neighbor (stored privately in `users/{uid}/private/settings`). No reporting queue until real traffic exists.
-- **Cold-start invites** (`InviteModal.tsx`): Copyable web address (`?area=<cell8>`) and a 4-up printable paper invites page.
+- **Cold-start invites** (`InviteModal.tsx`): Scannable code and copyable web address (`?area=<cell8>`).
 - **Frontend stack**: React + TypeScript + Vite + Tailwind CSS + Leaflet/OpenStreetMap (no API keys). No icon library (`lucide-react` intentionally removed).
 - **App name**: `Good Together` (edit in `src/config.ts`).
 
