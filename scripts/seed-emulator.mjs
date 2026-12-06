@@ -22,8 +22,8 @@ import {
 
 const app = initializeApp({
   apiKey: 'demo-api-key',
-  authDomain: 'demo-porchlight.firebaseapp.com',
-  projectId: 'demo-porchlight',
+  authDomain: 'demo-good-together.firebaseapp.com',
+  projectId: 'demo-good-together',
 })
 
 const auth = getAuth(app)
@@ -35,11 +35,11 @@ const DEMO_SECRET = 'emulator-only-local-dev'
 
 const USERS = [
   {
-    email: 'maya@demo.porchlight',
+    email: 'maya@demo.goodtogether',
     displayName: 'Maya',
     avatarSeed: 'sage-1042',
     contactMethod: 'email',
-    contactValue: 'maya@demo.porchlight',
+    contactValue: 'maya@demo.goodtogether',
     cell8: '849V9WPV',
     cell6: '849V9W',
     posts: [
@@ -60,7 +60,7 @@ const USERS = [
     ],
   },
   {
-    email: 'sam@demo.porchlight',
+    email: 'sam@demo.goodtogether',
     displayName: 'Sam',
     avatarSeed: 'cedar-2084',
     contactMethod: 'sms',
@@ -85,11 +85,11 @@ const USERS = [
     ],
   },
   {
-    email: 'priya@demo.porchlight',
+    email: 'priya@demo.goodtogether',
     displayName: 'Priya',
     avatarSeed: 'marigold-3310',
     contactMethod: 'google_chat',
-    contactValue: 'priya@demo.porchlight',
+    contactValue: 'priya@demo.goodtogether',
     cell8: '849VCWC8',
     cell6: '849VCW',
     posts: [

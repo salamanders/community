@@ -11,9 +11,9 @@ import {
 } from '../lib/firebase'
 
 const DEMO_NEIGHBORS = [
-  { email: 'maya@demo.porchlight', label: 'Maya (South Mountain View)' },
-  { email: 'sam@demo.porchlight', label: 'Sam (North Sunnyvale)' },
-  { email: 'priya@demo.porchlight', label: 'Priya (Central Mountain View)' },
+  { email: 'maya@demo.goodtogether', label: 'Maya (South Mountain View)' },
+  { email: 'sam@demo.goodtogether', label: 'Sam (North Sunnyvale)' },
+  { email: 'priya@demo.goodtogether', label: 'Priya (Central Mountain View)' },
 ]
 
 export function AuthGate() {
@@ -87,7 +87,7 @@ export function AuthGate() {
       <div className="craft-card rounded-3xl w-full max-w-md p-6 sm:p-8 space-y-6">
         <div className="space-y-2">
           <div className="flex items-center gap-2.5">
-            <img src="/porchlight-icon.svg" alt="" className="w-8 h-8 rounded-lg" />
+            <img src="/app-icon.svg" alt="" className="w-8 h-8 rounded-lg" />
             <h1 className="font-display text-2xl font-semibold text-walnut">
               {APP_CONFIG.name}
             </h1>

@@ -1,4 +1,4 @@
-# AGENTS.md — Project Guidelines for Porchlight (working name)
+# AGENTS.md — Project Guidelines for Good Together
 
 Read this file before changing code or proposing features.
 
@@ -21,7 +21,7 @@ Read this file before changing code or proposing features.
   - Ask: *"Is this 100% essential for V1 MVP?"* If not, delete it.
 - **Avoid settings**: Let the app make smart automatic choices instead of adding dropdowns or toggles (example: no manual distance/reach selector; no manual tag picker in the composer).
 - **Single-screen app**: Keep the signed-in experience to one screen:
-  - Header: `Porchlight` (left) and `Ask / Offer` (right). No navigation tabs. No bottom tab bar.
+  - Header: `Good Together` (left) and `Ask / Offer` (right). No navigation tabs. No bottom tab bar.
   - Body: One row of active topic groups, then neighbor cards.
   - Footer: Quiet text links (`Change my name, area, or contact`, `Invite a neighbor`, `Sign out`).
 - **Audit for dead code**: After every change, check for and delete unused files, unused dependencies, unused exports, and extra features not requested by the user.
@@ -43,6 +43,7 @@ Read this file before changing code or proposing features.
 ## 4. MVP Architecture Decisions
 
 - **Firebase Free Spark Plan only** (no billing account, no Cloud Functions, no Firebase Storage):
+  - Project ID: `good-together-local` (`https://good-together-local.web.app`).
   - Auth: Passwordless only (**Google Sign-In** + **Email Link**). Never store passwords.
   - Photos: 1 optional client-compressed WebP/JPEG photo stored inside Firestore (`src/lib/imageCompression.ts`, < 250 KB enforced by `firestore.rules`).
   - Firestore transport (`src/lib/firebase.ts`): Uses `experimentalForceLongPolling: true` in emulator mode and `experimentalAutoDetectLongPolling: true` in production so proxies/webviews do not hang.
@@ -61,7 +62,7 @@ Read this file before changing code or proposing features.
 - **Moderation (ultra-light V1)**: Owners can change or remove their own listings. Users can stop seeing a neighbor (stored privately in `users/{uid}/private/settings`). No reporting queue until real traffic exists.
 - **Cold-start invites** (`InviteModal.tsx`): Copyable web address (`?area=<cell8>`) and a 4-up printable paper invites page.
 - **Frontend stack**: React + TypeScript + Vite + Tailwind CSS + Leaflet/OpenStreetMap (no API keys). No icon library (`lucide-react` intentionally removed).
-- **Working name**: `Porchlight` (TBD — rename in `src/config.ts`).
+- **App name**: `Good Together` (edit in `src/config.ts`).
 
 ## 5. Verification Commands
 
@@ -76,8 +77,8 @@ Local dev with emulators:
 2. `npm run seed` (seeds 3 demo neighbors and 6 tagged listings across South Mountain View / North Sunnyvale)
 3. `npm run dev`
 
-## 6. Next Session Context
+## 6. Deployment Context
 
-- The user installed a Firebase plugin and started a new conversation so it loads.
-- Keep Firebase access least-privilege and scoped to a single dedicated Spark project. Never ask the user to paste secrets in chat.
+- Deployed to Firebase Spark project `good-together-local` (`https://good-together-local.web.app`).
+- Keep Firebase access least-privilege and scoped to this single Spark project. Never ask the user to paste secrets in chat.
 - Continue pressure-testing any remaining UI elements, wording, or deployment setup.

@@ -1,3 +1,4 @@
+import { APP_CONFIG } from '../config'
 import type { ContactMethod } from '../types'
 
 export interface ContactMethodMeta {
@@ -72,10 +73,10 @@ export function buildContactHref(
   const clean = normalizeContactValue(method, value)
   switch (method) {
     case 'email':
-      return `mailto:${encodeURIComponent(clean)}?subject=${encodeURIComponent(`Porchlight: ${subjectTitle}`)}`
+      return `mailto:${encodeURIComponent(clean)}?subject=${encodeURIComponent(`${APP_CONFIG.name}: ${subjectTitle}`)}`
     case 'sms': {
       const digits = clean.replace(/[^\d+]/g, '')
-      const body = encodeURIComponent(`Hi! Reaching out from Porchlight about: ${subjectTitle}`)
+      const body = encodeURIComponent(`Hi! Reaching out from ${APP_CONFIG.name} about: ${subjectTitle}`)
       return `sms:${digits}?&body=${body}`
     }
     case 'google_chat':

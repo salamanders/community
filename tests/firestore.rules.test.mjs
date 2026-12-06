@@ -10,7 +10,7 @@ import {
   updateDoc,
 } from 'firebase/firestore'
 
-const PROJECT_ID = 'demo-porchlight-rules-test'
+const PROJECT_ID = 'demo-good-together-rules-test'
 const apps = []
 const dbs = []
 

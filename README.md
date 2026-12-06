@@ -1,6 +1,8 @@
-# Porchlight (working name)
+# Good Together
 
 Single-screen neighborhood sharing app built on Firebase's free Spark plan (Auth + Firestore + Hosting).
+
+Live site: `https://good-together-local.web.app`
 
 ## Features (V1 MVP)
 
@@ -47,20 +49,13 @@ Single-screen neighborhood sharing app built on Firebase's free Spark plan (Auth
   npm run lint && npm run build
   ```
 
-## Connect Your Own Firebase Project (Spark Plan)
+## Deploy to Firebase (Spark Plan)
 
-1. Create a Firebase project at [console.firebase.google.com](https://console.firebase.google.com).
-2. Enable **Authentication** → Sign-in method:
-   - **Google**
-   - **Email/Password** → turn on **Email link (passwordless sign-in)**
-3. Create a **Cloud Firestore** database (production mode).
-4. Add a **Web App** in Project Settings and copy its config into `.env.local` (use `.env.example` as a template, and set `VITE_USE_EMULATORS=false`).
-5. Deploy:
+1. Put the Firebase Web App config in `.env.production.local` (use `.env.example` as a template and set `VITE_USE_EMULATORS=false`).
+2. Build and deploy:
    ```bash
-   firebase login
-   firebase use --add
    npm run build
-   firebase deploy
+   npx -y firebase-tools@latest deploy --only firestore,hosting --project good-together-local
    ```
 
 To rename the app later, edit `APP_CONFIG.name` in `src/config.ts`.

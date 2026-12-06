@@ -1,14 +1,14 @@
 {
-  "name": "Porchlight — Neighborhood Sharing",
-  "short_name": "Porchlight",
-  "description": "Share tools, lend a hand, pass things along, and teach skills with neighbors right near you.",
+  "name": "Good Together — Neighborhood Sharing",
+  "short_name": "Good Together",
+  "description": "Give extra items, lend tools, offer skills, and ask neighbors right near you.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FAF6F0",
   "theme_color": "#3D5A45",
   "icons": [
     {
-      "src": "/porchlight-icon.svg",
+      "src": "/app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

@@ -1,5 +1,5 @@
 {
-  "name": "porchlight",
+  "name": "good-together",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -9,8 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run src",
-    "test:rules": "firebase --project demo-porchlight-rules-test emulators:exec --only firestore 'node tests/firestore.rules.test.mjs'",
-    "emulators": "firebase emulators:start --only auth,firestore",
+    "test:rules": "firebase --project demo-good-together-rules-test emulators:exec --only firestore 'node tests/firestore.rules.test.mjs'",
+    "emulators": "firebase --project demo-good-together emulators:start --only auth,firestore",
     "seed": "node scripts/seed-emulator.mjs"
   },
   "dependencies": {

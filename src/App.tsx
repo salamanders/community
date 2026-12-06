@@ -116,7 +116,7 @@ export default function App() {
       <header className="no-print sticky top-0 z-30 bg-linen/95 backdrop-blur-md border-b border-border-warm">
         <div className="max-w-5xl mx-auto px-4 sm:px-5 h-15 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <img src="/porchlight-icon.svg" alt="" className="w-7 h-7 rounded-lg" />
+            <img src="/app-icon.svg" alt="" className="w-7 h-7 rounded-lg" />
             <span className="font-display text-lg font-semibold text-walnut">
               {APP_CONFIG.name}
             </span>

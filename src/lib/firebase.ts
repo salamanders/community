@@ -26,9 +26,9 @@ export const isEmulatorMode =
 
 const firebaseConfig = {
   apiKey: env.VITE_FIREBASE_API_KEY || 'demo-api-key',
-  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || 'demo-porchlight.firebaseapp.com',
-  projectId: env.VITE_FIREBASE_PROJECT_ID || 'demo-porchlight',
-  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || 'demo-porchlight.appspot.com',
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || 'demo-good-together.firebaseapp.com',
+  projectId: env.VITE_FIREBASE_PROJECT_ID || 'demo-good-together',
+  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || 'demo-good-together.firebasestorage.app',
   messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || '000000000000',
   appId: env.VITE_FIREBASE_APP_ID || '1:000000000000:web:demo',
 }
@@ -49,7 +49,7 @@ if (isEmulatorMode && !emulatorsConnected) {
   emulatorsConnected = true
 }
 
-const EMAIL_LINK_STORAGE_KEY = 'porchlight_email_for_signin'
+const EMAIL_LINK_STORAGE_KEY = 'good_together_email_for_signin'
 
 export async function signInWithGoogle(): Promise<void> {
   const provider = new GoogleAuthProvider()
