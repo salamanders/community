@@ -49,6 +49,9 @@ describe('autoTags 8-group / 48-tag hierarchy', () => {
     expect(
       inferTopicTags('18V cordless drill + bit set', 'Charged battery included.'),
     ).toEqual(['power-tools'])
+    expect(
+      inferTopicTags('Used electric chainsaw', 'Works fine, needs bar oil.', 'lend'),
+    ).toEqual(['power-tools'])
   })
 
   it('auto-tags computer wipe and tech help under Computers & Tech', () => {

@@ -29,13 +29,22 @@ export const TOPIC_TAGS: readonly TopicTag[] = [
     id: 'power-tools',
     groupId: 'tools-yard',
     label: 'Power tools',
-    keywords: ['drill', 'saw', 'sander', 'wood router', 'impact', 'cordless', 'jigsaw', 'pressure washer', 'power tool', 'drill bit', 'drill bits'],
+    keywords: [
+      'drill', 'saw', 'chainsaw', 'chainsaws', 'tablesaw', 'handsaw', 'sawzall', 'jigsaw',
+      'sander', 'grinder', 'wood router', 'impact', 'cordless', 'pressure washer',
+      'nail gun', 'compressor', 'heat gun', 'dremel', 'soldering',
+      'power tool', 'power tools', 'drill bit', 'drill bits',
+    ],
   },
   {
     id: 'hand-tools',
     groupId: 'tools-yard',
     label: 'Hand tools',
-    keywords: ['wrench', 'hammer', 'screwdriver', 'pliers', 'socket', 'tape measure', 'stud finder', 'level', 'clamp', 'toolbox', 'allen'],
+    keywords: [
+      'hand tool', 'hand tools', 'wrench', 'ratchet', 'hammer', 'mallet', 'screwdriver', 'pliers',
+      'socket', 'tape measure', 'stud finder', 'level', 'clamp', 'toolbox', 'allen',
+      'chisel', 'crowbar', 'pry bar', 'bolt cutters', 'staple gun', 'multimeter',
+    ],
   },
   {
     id: 'ladders-painting',
@@ -53,7 +62,7 @@ export const TOPIC_TAGS: readonly TopicTag[] = [
     id: 'lawn-tree',
     groupId: 'tools-yard',
     label: 'Lawn & tree care',
-    keywords: ['mower', 'lawn', 'trimmer', 'hedge', 'weed', 'weeding', 'mulch', 'compost', 'tree', 'branch', 'branches', 'leaf', 'leaves'],
+    keywords: ['mower', 'lawn', 'trimmer', 'edger', 'leaf blower', 'blower', 'hedge', 'weed', 'weeding', 'mulch', 'compost', 'tree', 'branch', 'branches', 'leaf', 'leaves'],
   },
   {
     id: 'plants-seeds',
