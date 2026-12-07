@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import rawBookBoxCells from '../data/bookBoxCells.json'
 import {
   BOOK_BOX_GROUP_ID,
   BOOK_BOX_TAG_ID,
@@ -43,10 +44,12 @@ describe('bookBoxes', () => {
     expect(hasNearbyBookBox('INVALID!', cellSet)).toBe(false)
   })
 
-  it('matches seeded Mountain View / Sunnyvale demo cells and excludes faraway cells', () => {
-    expect(hasNearbyBookBox('849V9WPV')).toBe(true)
-    expect(hasNearbyBookBox('849V9WPW')).toBe(true)
-    expect(hasNearbyBookBox('849VCWC8')).toBe(true)
+  it('matches bundled OpenStreetMap cells and excludes faraway cells', () => {
+    expect(rawBookBoxCells.length).toBeGreaterThan(0)
+    const sampleCell = rawBookBoxCells[0]
+    const neighborCell = getNeighborGrid(sampleCell, 1).find((c) => c !== sampleCell)!
+    expect(hasNearbyBookBox(sampleCell)).toBe(true)
+    expect(hasNearbyBookBox(neighborCell)).toBe(true)
     expect(hasNearbyBookBox('849V2222')).toBe(false)
   })
 
