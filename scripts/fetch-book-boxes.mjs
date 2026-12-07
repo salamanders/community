@@ -12,7 +12,11 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const DEFAULT_BBOX = '32.5,-124.5,42.0,-114.1'
-const OVERPASS_ENDPOINT = 'https://overpass-api.de/api/interpreter'
+const OVERPASS_ENDPOINTS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+]
 
 const OLC_ALPHABET = '23456789CFGHJMPQRVWX'
 const BASE = 20
@@ -120,20 +124,31 @@ async function loadOverpassJson({ bbox, input }) {
 
   const validBbox = validateBbox(bbox)
   const query = buildOverpassQuery(validBbox)
-  const response = await fetch(OVERPASS_ENDPOINT, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
-      'User-Agent': 'GoodTogetherBookBoxSync/1.0 (+https://github.com/salamanders/community)',
-    },
-    body: new URLSearchParams({ data: query }).toString(),
-  })
+  const errors = []
 
-  if (!response.ok) {
-    throw new Error(`Overpass API returned ${response.status} ${response.statusText}`)
+  for (const endpoint of OVERPASS_ENDPOINTS) {
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+          'User-Agent': 'GoodTogetherBookBoxSync/1.0 (+https://github.com/salamanders/community)',
+        },
+        body: new URLSearchParams({ data: query }).toString(),
+      })
+
+      if (!response.ok) {
+        errors.push(`${endpoint}: ${response.status} ${response.statusText}`)
+        continue
+      }
+
+      return await response.json()
+    } catch (err) {
+      errors.push(`${endpoint}: ${err instanceof Error ? err.message : String(err)}`)
+    }
   }
 
-  return response.json()
+  throw new Error(`All Overpass endpoints failed:\n${errors.join('\n')}`)
 }
 
 async function main() {

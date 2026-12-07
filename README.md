@@ -51,12 +51,13 @@ Live site: `https://good-together-local.web.app`
 
 ## Deploy to Firebase (Spark Plan)
 
-1. Put the Firebase Web App config in `.env.production.local` (use `.env.example` as a template and set `VITE_USE_EMULATORS=false`).
-2. Build and deploy:
-   ```bash
-   npm run build
-   npx -y firebase-tools@latest deploy --only firestore,hosting --project good-together-local
-   ```
+Production Firebase Web App config lives in `.env.production` (override locally with `.env.production.local` if needed).
+
+Build and deploy:
+```bash
+npm run build
+npx -y firebase-tools@latest deploy --only firestore,hosting --project good-together-local
+```
 
 To rename the app later, edit `APP_CONFIG.name` in `src/config.ts`.
 

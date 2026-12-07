@@ -1,0 +1,41 @@
+name: Update Book Boxes
+
+on:
+  workflow_dispatch:
+    inputs:
+      bbox:
+        description: 'Map bounds (south,west,north,east). Leave blank for California.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch OpenStreetMap book boxes
+        env:
+          BOOK_BOX_BBOX: ${{ inputs.bbox }}
+        run: npm run update:book-boxes
+
+      - name: Commit updated book boxes
+        run: |
+          if git diff --quiet src/data/bookBoxCells.json; then
+            echo "No changes to src/data/bookBoxCells.json"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/bookBoxCells.json
+          git commit -m "Update OpenStreetMap book box cells"
+          git push
