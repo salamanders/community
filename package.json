@@ -15,7 +15,7 @@
     "update:book-boxes": "node scripts/fetch-book-boxes.mjs"
   },
   "dependencies": {
-    "firebase": "^12.19.0",
+    "firebase": "^13.5.1",
     "leaflet": "^1.9.4",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
